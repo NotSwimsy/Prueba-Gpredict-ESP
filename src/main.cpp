@@ -17,9 +17,18 @@ WiFiServer server(5000);
 #define STEP_PIN_AZ 23
 #define DIR_PIN_AZ 22
 #define ENA_PIN_AZ 21
+  git config --global user.email "brendaarellanouwu@gmail.com"
+  git config --global user.name "NotSwimsy"
 
 // =========================
-// CONFIG MOTOR
+// TB6600 ELEVATION
+// =========================
+
+#define STEP_PIN_EL 19
+#define DIR_PIN_EL 18
+
+// =========================
+//config motor
 // =========================
 
 const int pasosPorVuelta = 200;
@@ -30,6 +39,7 @@ const int pasosTotales = pasosPorVuelta * microstep;
 
 // grados actuales
 float azimuth = 0.0;
+float elevation = 0.0;
 
 // =========================
 // FUNCION MOTOR
@@ -67,17 +77,20 @@ void setup() {
   Serial.begin(115200);
 
   // =========================
-  // PINES
+  // pines de las cosas
   // =========================
 
   pinMode(STEP_PIN_AZ, OUTPUT);
   pinMode(DIR_PIN_AZ, OUTPUT);
   pinMode(ENA_PIN_AZ, OUTPUT);
 
+  pinMode(STEP_PIN_EL, OUTPUT);
+  pinMode(DIR_PIN_EL, OUTPUT);
+
   digitalWrite(ENA_PIN_AZ, LOW);
 
   // =========================
-  // WIFI
+  // guaifai
   // =========================
 
   WiFi.begin(ssid, password);
@@ -130,7 +143,7 @@ void loop() {
           Serial.println(cmd);
 
           // =========================
-          // CONSULTA POSICION
+          //consulta
           // =========================
 
           if (cmd == "p") {
@@ -138,7 +151,7 @@ void loop() {
             Serial.println("Consulta de posicion");
 
             client.println(azimuth);
-            client.println(0.0);
+            client.println(elevation);
           }
 
           else {
@@ -154,6 +167,9 @@ void loop() {
               Serial.print("AZ NUEVO = ");
               Serial.println(az);
 
+              Serial.print("EL NUEVO = ");
+              Serial.println(el);
+
               // mover azimuth
               moverMotor(
                 STEP_PIN_AZ,
@@ -162,14 +178,23 @@ void loop() {
                 az
               );
 
-              // actualizar posicion actual
+              // mover elevacion
+              moverMotor(
+                STEP_PIN_EL,
+                DIR_PIN_EL,
+                elevation,
+                el
+              );
+
+              //actualizar posicion actual
               azimuth = az;
+              elevation = el;
 
               client.println("RPRT 0");
             }
 
             // =========================
-            // STOP
+            // parar
             // =========================
 
             else if (cmd == "S") {
@@ -181,7 +206,7 @@ void loop() {
             }
 
             // =========================
-            // QUIT
+            // salir
             // =========================
 
             else if (cmd == "q") {
